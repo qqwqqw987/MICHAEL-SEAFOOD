@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Michael Seafood 海鲜下单</title>
+  <style>
+    :root{--bg:#f6fbff;--card:#fff;--text:#0f172a;--muted:#64748b;--brand:#0ea5e9;--line:#e2e8f0;}
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(160deg,#f0f9ff,#ecfeff);font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,'Apple Color Emoji','Segoe UI Emoji';color:var(--text)}
+    .container{max-width:1100px;margin:0 auto;padding:20px}
+    header{display:flex;align-items:center;gap:12px;padding:16px 0}
+    header h1{font-size:22px;margin:0}
+    header p{margin:0;color:var(--muted);font-size:13px}
+    .grid{display:grid;gap:16px}
+    @media(min-width:960px){.grid{grid-template-columns:2fr 1fr}}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 18px rgba(2,8,23,.04)}
+    .card .content{padding:16px}
+    .product{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+    .product:first-child{border-top:0}
+    .img{width:84px;height:84px;border-radius:10px;background:#f8fafc;color:#94a3b8;display:grid;place-items:center;font-size:11px;flex-shrink:0;overflow:hidden}
+    .title{font-weight:600}
+    .muted{color:var(--muted);font-size:13px}
+    .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+    .chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:#fff;font-size:13px;cursor:pointer}
+    .chip input{accent-color:var(--brand)}
+    .qty{display:inline-flex;align-items:center;gap:6px;margin-left:4px}
+    .qty input{width:72px;padding:7px 10px;border:1px solid var(--line);border-radius:10px}
+    .field{margin-bottom:10px}
+    .field label{display:block;font-size:13px;margin-bottom:6px;color:var(--muted)}
+    .field input,.field textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+    .sum{border-top:1px dashed var(--line);padding-top:10px;margin-top:6px;font-size:14px}
+    .checkout .content{display:flex;flex-direction:column;gap:10px}
+    .btn{display:inline-flex;justify-content:center;align-items:center;width:100%;padding:12px 14px;border-radius:12px;border:0;background:var(--brand);color:#fff;font-weight:600;cursor:pointer}
+    .note{font-size:12px;color:#475569}
+    .warn{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:12px;padding:8px 10px;font-size:13px}
+    .success{max-width:760px;margin:28px auto}
+    table{width:100%;border-collapse:collapse;font-size:14px}
+    th,td{padding:8px 6px;border-bottom:1px solid var(--line)}
+    tfoot td{font-weight:700}
+    .right{text-align:right}
+    .badge{display:inline-block;background:#e0f2fe;color:#0369a1;border-radius:999px;padding:2px 8px;font-size:12px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">Michael Seafood</div>
+      <div>
+        <h1>海鲜下单 | Seafood Ordering</h1>
+        <p>覆盖 Warrington / Liverpool 15 英里 · 在线下单 · 英镑结算</p>
+      </div>
+    </header>
+
+    <div id="app"><p style='text-align:center;color:#64748b'>加载中...</p></div>
+  </div>
+
+<script>
+(function(){
+  // Ensure execution after DOM is ready
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+
+  function start(){
+    const ENDPOINT = "https://script.google.com/macros/s/AKfycbx_scEl6pdBpDCcRr_ntUBZuR6F6e_wsKy_YnDX65kHCkMo3V4fsVe8WF8rzzuiC8kC/exec";
+    const PRODUCTS = [
+      { zh:"面包蟹", en:"Brown Crab", allow05:true, allow1:true, allowPiece:false, p05:4, p1:8, piece:null },
+      { zh:"苏格兰龙虾", en:"Scottish Lobster", allow05:true, allow1:true, allowPiece:false, p05:19, p1:38, piece:null },
+      { zh:"野生海鲈", en:"Wild Seabass", allow05:true, allow1:true, allowPiece:false, p05:7, p1:14, piece:null },
+      { zh:"石斑", en:"Grouper", allow05:true, allow1:true, allowPiece:false, p05:8, p1:16, piece:null },
+      { zh:"瓜子斑", en:"Pearl Grouper", allow05:true, allow1:true, allowPiece:false, p05:8, p1:16, piece:null },
+      { zh:"扇贝带壳", en:"Scallop (in shell)", allow05:false, allow1:false, allowPiece:true, p05:null, p1:null, piece:1 },
+      { zh:"生蚝", en:"Oyster", allow05:false, allow1:false, allowPiece:true, p05:null, p1:null, piece:2 },
+      { zh:"新鲜大虾", en:"Fresh Prawn", allow05:true, allow1:true, allowPiece:true, p05:10, p1:20, piece:null },
+      { zh:"新鲜鱿鱼", en:"Fresh Squid", allow05:true, allow1:true, allowPiece:true, p05:7, p1:14, piece:null },
+      { zh:"白鳝", en:"Eel", allow05:true, allow1:true, allowPiece:false, p05:17, p1:34, piece:null },
+      { zh:"青蟹", en:"Green Crab", allow05:true, allow1:true, allowPiece:true, p05:12, p1:24, piece:null },
+      { zh:"兰花蟹", en:"Flower Crab", allow05:true, allow1:true, allowPiece:true, p05:12, p1:24, piece:null },
+      { zh:"三文鱼", en:"Salmon", allow05:true, allow1:true, allowPiece:false, p05:10, p1:20, piece:null },
+      { zh:"蛏子王", en:"Razor Clam (King)", allow05:true, allow1:true, allowPiece:true, p05:11, p1:22, piece:null },
+      { zh:"花蛤", en:"Clam", allow05:true, allow1:true, allowPiece:true, p05:null, p1:null, piece:null },
+      { zh:"多宝鱼", en:"Turbot", allow05:true, allow1:true, allowPiece:false, p05:null, p1:null, piece:null },
+      { zh:"沙尖鱼", en:"Sand Lance", allow05:true, allow1:true, allowPiece:false, p05:null, p1:null, piece:null },
+      { zh:"乌头", en:"Mullet", allow05:true, allow1:true, allowPiece:false, p05:null, p1:null, piece:null },
+      { zh:"金鲳鱼", en:"Golden Pomfret", allow05:true, allow1:true, allowPiece:false, p05:null, p1:null, piece:null },
+    ];
+
+    let cart = PRODUCTS.map(()=>({option:"",qty:0}));
+    let customer={name:"",phone:"",postcode:"",address:"",note:""};
+    let error="",submitting=false,receipt=null;
+
+    function el(tag, attrs={}, children=[]) {
+      const e = document.createElement(tag);
+      for (const k in attrs) {
+        if (k === "class") e.className = attrs[k];
+        else if (k.startsWith("on") && typeof attrs[k] === "function") {
+          e.addEventListener(k.slice(2).toLowerCase(), attrs[k]);
+        } else if (k === "html") e.innerHTML = attrs[k];
+        else e.setAttribute(k, attrs[k]);
+      }
+      for (const c of (Array.isArray(children)?children:[children])) {
+        if (c==null) continue;
+        e.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+      }
+      return e;
+    }
+
+    function render() {
+      const app = document.getElementById("app");
+      app.innerHTML = "";
+
+      if (receipt) {
+        app.appendChild(renderReceipt());
+        return;
+      }
+
+      const grid = el("div", {class:"grid"});
+
+      const left = el("div", {class:"card"});
+      const lc = el("div", {class:"content"});
+
+      PRODUCTS.forEach((p, i) => {
+        const row = el("div", {class:"product"});
+        const info = el("div");
+        const title = el("div", {class:"title"}, `${p.en} / ${p.zh}`);
+        const priceLine = el("div", {class:"muted"}, [
+          p.p05!=null?`0.5kg £${p.p05}`:"",
+          p.p1!=null?`1kg £${p.p1}`:"",
+          p.piece!=null?`每只 £${p.piece}`:""
+        ].filter(Boolean).join(" | "));
+
+        const rowSel = el("div",{class:"row"});
+        [["0.5kg",p.allow05&&p.p05],["1kg",p.allow1&&p.p1],["piece",p.allowPiece&&p.piece]].forEach(([opt,ok])=>{
+          const label=el("label",{class:"chip"});
+          const input=el("input",{type:"radio",name:`opt-${i}`,disabled:!ok,checked:cart[i].option===opt,onchange:()=>{cart[i].option=opt;render();}});
+          label.append(input,document.createTextNode(opt==="piece"?"每只":opt));
+          rowSel.append(label);
+        });
+
+        const qty=el("div",{class:"qty"});
+        const qtyInput=el("input",{type:"number",min:"0",value:cart[i].qty,oninput:(e)=>{cart[i].qty=e.target.value.replace(/\\D/g,'');}});
+        qty.append("数量", qtyInput);
+
+        const sum=el("div",{class:"sum"}, `小计：£${calcLine(i).toFixed(2)}`);
+
+        info.append(title, priceLine, rowSel, qty, sum);
+        row.append(info);
+        lc.append(row);
+      });
+      left.append(lc);
+
+      const right=el("div",{class:"card checkout"});
+      const rc=el("div",{class:"content"});
+
+      [["姓名","name"],["电话","phone"],["邮编（Postcode）","postcode"],["收货地址","address"],["备注（可选）","note"]].forEach(([label,key])=>{
+        const f=el("div",{class:"field"});
+        const l=el("label",null,label);
+        const input=key==="address"||key==="note"?el("textarea",{rows:key==="address"?3:2}):el("input",{});
+        input.value=customer[key]; input.oninput=(e)=>{customer[key]=e.target.value;};
+        f.append(l,input); rc.append(f);
+      });
+
+      rc.append(el("div",null,`商品数：${totalQty()}`));
+      rc.append(el("div",{style:"font-weight:700;margin-top:4px"},`应付总额：£${calcTotal().toFixed(2)}`));
+
+      if(error) rc.append(el("div",{class:"warn"}, error));
+
+      const btn=el("button",{class:"btn",onclick:submitOrder}, submitting?"提交中…":"提交订单");
+      if(submitting) btn.setAttribute("disabled","disabled");
+      rc.append(btn, el("div",{class:"note"},"配送范围：Warrington & Liverpool 15 英里内"));
+      right.append(rc);
+
+      grid.append(left,right);
+      app.append(grid);
+    }
+
+    function linePrice(i){const p=PRODUCTS[i],opt=cart[i].option;if(opt==="0.5kg")return p.p05;if(opt==="1kg")return p.p1;if(opt==="piece")return p.piece;return 0;}
+    function calcLine(i){const q=+cart[i].qty||0,constPrice=linePrice(i);return q>0 && constPrice ? constPrice*q : 0;}
+    function totalQty(){return cart.reduce((s,r)=>s+(+r.qty||0),0);}
+    function calcTotal(){return cart.reduce((s,_,i)=>s+calcLine(i),0);}
+    function extractArea(post){const t=(post||"").trim().toUpperCase();return t.includes(" ")?t.split(" ")[0]:t;}
+
+    async function submitOrder(){
+      error=""; render();
+      if(!customer.name.trim()) { error="请填写姓名"; return render(); }
+      if(!customer.phone.trim()) { error="请填写电话"; return render(); }
+      if(!customer.postcode.trim()) { error="请填写邮编"; return render(); }
+      if(!customer.address.trim()) { error="请填写地址"; return render(); }
+      if(calcTotal()<=0) { error="请至少选择一种商品并填写数量"; return render(); }
+
+      const items=PRODUCTS.map((p,i)=>{const q=+cart[i].qty||0,opt=cart[i].option,price=linePrice(i);if(q&&opt&&price){return{zh:p.zh,en:p.en,unit:opt==="piece"?"每只":opt,price,qty:q,subtotal:+(q*price).toFixed(2)}}}).filter(Boolean);
+      const payload={postcode:extractArea(customer.postcode),customerName:customer.name,phone:customer.phone,address:customer.address+(customer.postcode?` (${customer.postcode})`:""),note:customer.note||"",items,total:+calcTotal().toFixed(2),currency:"GBP"};
+
+      try{
+        submitting=true; render();
+        const res=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+        const data=await res.json();
+        if(!res.ok || !data.ok) throw new Error(data.error || ("HTTP "+res.status));
+
+        receipt={orderId:data.orderId||"PENDING-ID",timestamp:new Date().toISOString(),customer:{...customer},items,total:payload.total,currency:"GBP"};
+      }catch(e){ error="提交失败："+(e.message||"请稍后重试"); }
+      finally{ submitting=false; render(); }
+    }
+
+    function renderReceipt(){
+      const r=receipt;
+      const wrap=el("div",{class:"card success"});
+      const c=el("div",{class:"content"});
+      c.innerHTML=`<h2>订单收据 / Receipt</h2>
+      <div>订单号：<strong>${r.orderId}</strong></div>
+      <div>下单时间：${new Date(r.timestamp).toLocaleString()}</div>
+      <div>姓名：${r.customer.name}</div>
+      <div>电话：${r.customer.phone}</div>
+      <div>地址：${r.customer.address}</div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:10px 0">`;
+
+      const table=document.createElement("table");
+      const rows=r.items.map(i=>`<tr>
+        <td>${i.en} / ${i.zh}</td>
+        <td class='right'>${i.unit}</td>
+        <td class='right'>£${Number(i.price).toFixed(2)}</td>
+        <td class='right'>${i.qty}</td>
+        <td class='right'>£${Number(i.subtotal).toFixed(2)}</td>
+      </tr>`).join("");
+      table.innerHTML=`<thead><tr><th>商品</th><th class='right'>规格</th><th class='right'>单价</th><th class='right'>数量</th><th class='right'>小计</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan='4' class='right'>合计</td><td class='right'>£${Number(r.total).toFixed(2)}</td></tr></tfoot>`;
+
+      c.append(table); wrap.append(c); return wrap;
+    }
+
+    render();
+  }
+})();
+</script>
+</body>
+</html>
